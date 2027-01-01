@@ -382,6 +382,25 @@ class Typed_values_tester_1(unittest.TestCase):
             clasp.parse(argv, specifications)
 
 
+    def test_pending_option_does_not_consume_values_after_double_dash(self):
+
+        specifications = (clasp.option("--length", value_type=int, default_value="7"),)
+        argv = ("myprog", "--length", "--", "42", "-v", "--")
+        args = clasp.parse(argv, specifications)
+
+        self.assertEqual(7, args.options[0].value)
+        self.assertEqual(("42", "-v", "--"), args.values)
+        self.assertFalse(args.flags)
+
+    def test_missing_integer_before_double_dash_with_positional_value(self):
+
+        specifications = (clasp.option("--length", value_type=int),)
+
+        with self.assertRaises(clasp.MissingValueException):
+
+            clasp.parse(("myprog", "--length", "--", "42"), specifications)
+
+
     def test_invalid_option_value_of_type_that_is_not_supported(self):
 
         with self.assertRaises(TypeError):

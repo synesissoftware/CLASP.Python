@@ -468,13 +468,18 @@ class Arguments:
                 # ignore program name
                 continue
 
-            if not forced_value:
+            if forced_value:
 
-                if "--" == arg:
+                values.append(arg)
 
-                    forced_value = True
+                continue
 
-                    continue
+            if "--" == arg:
+
+                # Leave any pending option for the usual end-of-input handling.
+                forced_value = True
+
+                continue
 
             if current_option:
 
@@ -483,12 +488,6 @@ class Arguments:
                 Arguments._add_option(options, current_option, None)
 
                 current_option          =   None
-
-                continue
-
-            if forced_value:
-
-                values.append(arg)
 
                 continue
 
